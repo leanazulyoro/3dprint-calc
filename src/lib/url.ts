@@ -1,5 +1,6 @@
 import { CalcInput, DEFAULT_INPUT, MATERIALS, ML_INSTALLMENTS, MaterialId, MlInstallments } from "./calc";
 import { CurrencyCode, isCurrency } from "./format";
+import { applyParts, partsFromJson, partsToJson } from "./parts";
 
 export type AppState = { input: CalcInput; currency: CurrencyCode };
 
@@ -14,6 +15,7 @@ const KEYS: Record<keyof CalcInput, string> = {
   pricePerKg: "pk",
   hours: "h",
   minutes: "mi",
+  parts: "pz",
   watts: "w",
   kwhPrice: "kwh",
   printerPrice: "pp",
@@ -37,6 +39,10 @@ const KEYS: Record<keyof CalcInput, string> = {
 export function encodeState(s: AppState): string {
   const p = new URLSearchParams();
   for (const [field, key] of Object.entries(KEYS) as [keyof CalcInput, string][]) {
+    if (field === "parts") {
+      if (s.input.parts.length > 0) p.set(key, partsToJson(s.input.parts));
+      continue;
+    }
     const v = s.input[field];
     if (v === DEFAULT_INPUT[field]) continue;
     if (v === "" || v === undefined) continue;
@@ -52,7 +58,9 @@ export function decodeState(params: URLSearchParams): Partial<AppState> {
   for (const [field, key] of Object.entries(KEYS) as [keyof CalcInput, string][]) {
     const raw = params.get(key);
     if (raw === null) continue;
-    if (field === "name" || field === "extrasNote") {
+    if (field === "parts") {
+      input.parts = partsFromJson(raw);
+    } else if (field === "name" || field === "extrasNote") {
       input[field] = raw.slice(0, 120);
     } else if (field === "modelRef") {
       input.modelRef = raw.slice(0, 500);
@@ -72,5 +80,5 @@ export function decodeState(params: URLSearchParams): Partial<AppState> {
     }
   }
   const c = params.get("c");
-  return { input, currency: c && isCurrency(c) ? c : "ARS" };
+  return { input: applyParts(input, input.parts), currency: c && isCurrency(c) ? c : "ARS" };
 }

@@ -85,6 +85,16 @@ export function mlFixedFee(listPrice: number): number {
 
 export type ModelSource = "own" | "downloaded";
 
+/** One plate or piece of a model printed in parts. */
+export type Part = {
+  /** React key only: not shared in links or CSV. */
+  id: string;
+  name: string;
+  grams: number;
+  hours: number;
+  minutes: number;
+};
+
 export type CalcInput = {
   name: string;
   /** Where the model lives: a download URL, or the file in the CAD tool (an Onshape link, a file name). */
@@ -92,10 +102,13 @@ export type CalcInput = {
   modelRef: string;
   description: string;
   material: MaterialId;
+  /** Totals. With parts, always their sum (see applyParts). */
   grams: number;
   pricePerKg: number;
   hours: number;
   minutes: number;
+  /** Empty for a model printed in one go, two or more otherwise. */
+  parts: Part[];
   watts: number;
   kwhPrice: number;
   printerPrice: number;
@@ -126,6 +139,7 @@ export const DEFAULT_INPUT: CalcInput = {
   pricePerKg: 30000,
   hours: 2,
   minutes: 30,
+  parts: [],
   watts: 120,
   kwhPrice: 150,
   printerPrice: 1400000,

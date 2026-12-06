@@ -15,11 +15,13 @@ import {
   type CalcInput,
   type MaterialId,
   type MlInstallments,
+  type Part,
   type PrinterFields,
 } from "@/lib/calc";
 import { useData } from "@/lib/data-context";
 import { hoursLabel, money, percent, type CurrencyCode } from "@/lib/format";
 import type { MlFee } from "@/lib/ml";
+import { applyParts, newPart, partTime } from "@/lib/parts";
 import { defaultPrinter, matchPrinter, printerFields, printerFromFields, type Printer } from "@/lib/printers";
 import { daysSinceSaved, isStale, newQuoteId, stripPrinter, withPrinter, type Quote } from "@/lib/quotes";
 import {
@@ -39,6 +41,7 @@ import {
 import { decodeState, encodeState } from "@/lib/url";
 import { Checkbox, NumberField, Section, SelectField, TextAreaField, TextField } from "./fields";
 import { ResetIcon } from "./icons";
+import { PartsEditor } from "./PartsEditor";
 import { Summary, buildLayers } from "./Summary";
 
 const SYMBOL: Record<CurrencyCode, string> = {
@@ -229,6 +232,11 @@ export function Calculator() {
   const set = <K extends keyof CalcInput>(key: K) => (value: CalcInput[K]) =>
     setInput((prev) => ({ ...prev, [key]: value }));
 
+  const setParts = (parts: Part[]) => setInput((prev) => applyParts(prev, parts));
+  // What was loaded becomes the first plate.
+  const splitIntoParts = () =>
+    setParts([newPart({ grams: input.grams, hours: input.hours, minutes: input.minutes }), newPart()]);
+
   const printer = printers.find((p) => p.id === printerId) ?? null;
   const isPreset = MARGIN_PRESETS.some((m) => m.value === input.multiplier);
   const activeQuote = activeQuoteId ? (quotes.find((q) => q.id === activeQuoteId) ?? null) : null;
@@ -361,7 +369,10 @@ export function Calculator() {
     const fmt = (v: number) => money(v, currency);
     const lines = [
       `Presupuesto impresión 3D${input.name.trim() ? `: ${input.name.trim()}` : ""}`,
-      `${input.material}, ${input.grams || 0} g, ${hoursLabel(result.printHours)}${printer ? `, ${printer.name}` : ""}`,
+      `${input.material}, ${input.parts.length ? `${input.parts.length} piezas, ` : ""}${input.grams || 0} g, ${hoursLabel(result.printHours)}${printer ? `, ${printer.name}` : ""}`,
+      ...input.parts.map(
+        (p, i) => `- ${p.name.trim() || `Pieza ${i + 1}`}: ${Number.isFinite(p.grams) ? p.grams : 0} g, ${hoursLabel(partTime(p))}`,
+      ),
       ...(input.description.trim() ? [input.description.trim()] : []),
       ...(input.modelRef.trim() ? [`Modelo ${input.modelSource === "downloaded" ? "descargado" : "propio"}: ${input.modelRef.trim()}`] : []),
       "",
@@ -411,7 +422,10 @@ export function Calculator() {
 
       <div className="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-10 lg:gap-12 items-start">
         <form className="no-print min-w-0" onSubmit={(e) => e.preventDefault()}>
-          <Section title="Pieza" lead="Peso y tiempo salen del laminador. Si imprimís varias piezas juntas, cargá el total de la placa.">
+          <Section
+            title="Pieza"
+            lead="Peso y tiempo salen del laminador. Si imprimís varias piezas juntas, cargá el total de la placa; si el modelo va en varias placas, cargá cada una."
+          >
             <TextField
               label="Nombre"
               value={input.name}
@@ -471,11 +485,24 @@ export function Calculator() {
               hint={MATERIALS.find((m) => m.id === input.material)?.hint}
             />
             <NumberField label="Precio del filamento" value={input.pricePerKg} onChange={set("pricePerKg")} unit={`${sym}/kg`} />
-            <NumberField label="Peso" value={input.grams} onChange={set("grams")} unit="g" />
-            <div className="grid grid-cols-2 gap-3">
-              <NumberField label="Horas" value={input.hours} onChange={set("hours")} unit="h" />
-              <NumberField label="Minutos" value={input.minutes} onChange={set("minutes")} unit="min" />
-            </div>
+            {input.parts.length ? (
+              <PartsEditor parts={input.parts} onChange={setParts} grams={input.grams} printHours={result.printHours} />
+            ) : (
+              <>
+                <NumberField label="Peso" value={input.grams} onChange={set("grams")} unit="g" />
+                <div className="grid grid-cols-2 gap-3">
+                  <NumberField label="Horas" value={input.hours} onChange={set("hours")} unit="h" />
+                  <NumberField label="Minutos" value={input.minutes} onChange={set("minutes")} unit="min" />
+                </div>
+                <button
+                  type="button"
+                  className="sm:col-span-2 text-left text-sm font-medium text-accent-ink hover:underline"
+                  onClick={splitIntoParts}
+                >
+                  + Varias piezas o placas
+                </button>
+              </>
+            )}
           </Section>
 
           <Section

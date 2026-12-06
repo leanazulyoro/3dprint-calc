@@ -9,6 +9,7 @@ import {
   type PrinterFields,
 } from "./calc";
 import { isCurrency, type CurrencyCode } from "./format";
+import { applyParts, partsFromJson, partsToJson } from "./parts";
 import { findPrinterByName, printerFields, printerFromFields, type Printer } from "./printers";
 import { newQuoteId, stripPrinter, withPrinter, type Quote } from "./quotes";
 
@@ -42,6 +43,7 @@ export const CSV_COLUMNS = [
   "material",
   "gramos",
   "horas_impresion",
+  "piezas",
   "precio_filamento_kg",
   "impresora",
   "consumo_w",
@@ -103,6 +105,7 @@ export function quoteToRow(q: Quote, printers: Printer[] = []): (string | number
     i.material,
     i.grams,
     r.printHours,
+    i.parts?.length ? partsToJson(i.parts) : "",
     i.pricePerKg,
     printer.name,
     printer.fields?.watts ?? null,
@@ -296,7 +299,7 @@ export function csvToQuotes(text: string, existingPrinters: Printer[] = [], now 
     }
 
     const origin = (get("modelo_origen") ?? "").trim().toLowerCase();
-    const input: CalcInput = {
+    const plain: CalcInput = {
       ...DEFAULT_INPUT,
       name: (get("nombre") ?? "").trim(),
       modelSource: origin === "propio" || origin === "own" ? "own" : "downloaded",
@@ -324,6 +327,8 @@ export function csvToQuotes(text: string, existingPrinters: Printer[] = [], now 
       mlFeesVat: get("ml_iva_cargos") === undefined ? DEFAULT_INPUT.mlFeesVat : toBool(get("ml_iva_cargos")),
       ...printerFields(printer),
     };
+    // Parts win over the total columns, which an edit in Excel may have left out of step.
+    const input = applyParts(plain, partsFromJson(get("piezas") ?? ""));
     const currencyRaw = (get("moneda") ?? "ARS").trim().toUpperCase();
     const currency: CurrencyCode = isCurrency(currencyRaw) ? currencyRaw : "ARS";
     if (currency !== "ARS") input.mlEnabled = false;

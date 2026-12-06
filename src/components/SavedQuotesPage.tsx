@@ -351,7 +351,8 @@ export function SavedQuotesPage() {
                   </div>
                 </div>
                 <p className="mt-2 text-sm text-ink-2">
-                  {material}, {q.input.grams} g, {hoursLabel(r.printHours)}
+                  {material}, {q.input.parts?.length ? `${q.input.parts.length} piezas, ` : ""}
+                  {q.input.grams} g, {hoursLabel(r.printHours)}
                   {q.input.quantity > 1 ? `, ${q.input.quantity} u.` : ""}
                   {printerName ? `, ${printerName}` : ""}
                 </p>
@@ -401,7 +402,8 @@ export function SavedQuotesPage() {
                       {stale ? staleTag(q) : null}
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap text-ink-2">
-                      {material}, {q.input.grams} g, {hoursLabel(r.printHours)}
+                      {material}, {q.input.parts?.length ? `${q.input.parts.length} piezas, ` : ""}
+                  {q.input.grams} g, {hoursLabel(r.printHours)}
                       {q.input.quantity > 1 ? `, ${q.input.quantity} u.` : ""}
                       {printerName ? <span className="block text-xs text-ink-3">{printerName}</span> : null}
                     </td>

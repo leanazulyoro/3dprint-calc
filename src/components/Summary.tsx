@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { CalcInput, CalcResult } from "@/lib/calc";
 import { MATERIALS, ML_FEES_VAT, ML_INSTALLMENTS } from "@/lib/calc";
 import { hostOf, hoursLabel, isUrlLike, money, percent, toHref, type CurrencyCode } from "@/lib/format";
+import { partTime } from "@/lib/parts";
 import { LayerStack, type Layer } from "./LayerStack";
 
 type Props = {
@@ -58,9 +59,23 @@ export function Summary({ input, result: r, currency, onCopyText, onCopyLink, on
           {input.name.trim() || "Presupuesto"}
         </h2>
         <p className="text-sm text-ink-2">
-          {material}, {Number.isFinite(input.grams) ? input.grams : 0} g, {hoursLabel(r.printHours)}
+          {material}, {input.parts.length ? `${input.parts.length} piezas, ` : ""}
+          {Number.isFinite(input.grams) ? input.grams : 0} g, {hoursLabel(r.printHours)}
         </p>
       </header>
+
+      {input.parts.length ? (
+        <ul className="mt-3 text-sm text-ink-2" aria-label="Piezas">
+          {input.parts.map((p, i) => (
+            <li key={p.id} className="flex items-baseline justify-between gap-3 py-0.5">
+              <span className="min-w-0 truncate">{p.name.trim() || `Pieza ${i + 1}`}</span>
+              <span className="num shrink-0">
+                {Number.isFinite(p.grams) ? p.grams : 0} g, {hoursLabel(partTime(p))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       {input.description.trim() || input.modelRef.trim() ? (
         <div className="mt-3 space-y-1 text-sm text-ink-2">

@@ -1,5 +1,6 @@
 import { PRINTER_FIELDS, type CalcInput, type CalcResult, type PrinterFields, type QuoteInput } from "./calc";
 import { newId } from "./db";
+import { applyParts, normalizeParts } from "./parts";
 import type { CurrencyCode } from "./format";
 
 /** A saved calculation: inputs plus the result as it was at save time. The printer is a reference. */
@@ -42,7 +43,8 @@ export function normalizeQuote(raw: unknown): Quote {
     currency: (r.currency as CurrencyCode) ?? "ARS",
     printerId: typeof r.printerId === "string" ? r.printerId : null,
     printerName: typeof r.printerName === "string" ? r.printerName : "",
-    input: stripPrinter(input),
+    // Rows from before parts existed have none; with parts, they set the totals.
+    input: stripPrinter(applyParts(input, normalizeParts(input.parts))),
     result: r.result as CalcResult,
     legacyPrinter: hasLegacy
       ? { watts: input.watts, printerPrice: input.printerPrice, printerLifeHours: input.printerLifeHours }
