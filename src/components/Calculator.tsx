@@ -308,7 +308,10 @@ export function Calculator() {
 
   const saveQuote = async (asNew: boolean) => {
     if (!dataLoaded || dataError) throw new Error(dataError ?? "Todavía cargando");
-    if (!input.modelRef.trim()) {
+    const existing = asNew ? undefined : quotes.find((q) => q.id === activeQuoteId);
+    // Quotes saved before the reference was required can be updated without one.
+    const grandfathered = existing !== undefined && !existing.input.modelRef?.trim();
+    if (!input.modelRef.trim() && !grandfathered) {
       throw new Error(
         input.modelSource === "downloaded"
           ? "Cargá de dónde descargaste el modelo"
@@ -328,7 +331,6 @@ export function Calculator() {
       pid = p.id;
       pname = p.name;
     }
-    const existing = asNew ? undefined : quotes.find((q) => q.id === activeQuoteId);
     const now = Date.now();
     const quote: Quote = {
       id: existing?.id ?? newQuoteId(),
