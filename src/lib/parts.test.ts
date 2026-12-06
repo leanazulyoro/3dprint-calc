@@ -83,6 +83,10 @@ describe("parts", () => {
     expect(plain(quotes[0].input.parts)).toEqual(plain(twoPlates));
     expect(quotes[0].input.grams).toBe(200.5);
     expect(quotes[0].result.printHours).toBeCloseTo(6.25);
+
+    // The column was called "piezas" at first.
+    const legacy = csvToQuotes(quotesToCsv([quote], [printer]).replace("placas", "piezas"), [printer]);
+    expect(plain(legacy.quotes[0].input.parts)).toEqual(plain(twoPlates));
   });
 
   it("reads quotes saved before parts existed", () => {

@@ -234,8 +234,10 @@ export function Calculator() {
 
   const setParts = (parts: Part[]) => setInput((prev) => applyParts(prev, parts));
   // What was loaded becomes the first plate.
-  const splitIntoParts = () =>
+  const splitIntoParts = () => {
     setParts([newPart({ grams: input.grams, hours: input.hours, minutes: input.minutes }), newPart()]);
+    toggleSection("parts")(true);
+  };
 
   const printer = printers.find((p) => p.id === printerId) ?? null;
   const isPreset = MARGIN_PRESETS.some((m) => m.value === input.multiplier);
@@ -371,9 +373,9 @@ export function Calculator() {
     const fmt = (v: number) => money(v, currency);
     const lines = [
       `Presupuesto impresión 3D${input.name.trim() ? `: ${input.name.trim()}` : ""}`,
-      `${input.material}, ${input.parts.length ? `${input.parts.length} piezas, ` : ""}${input.grams || 0} g, ${hoursLabel(result.printHours)}${printer ? `, ${printer.name}` : ""}`,
+      `${input.material}, ${input.parts.length ? `${input.parts.length} placas, ` : ""}${input.grams || 0} g, ${hoursLabel(result.printHours)}${printer ? `, ${printer.name}` : ""}`,
       ...input.parts.map(
-        (p, i) => `- ${p.name.trim() || `Pieza ${i + 1}`}: ${Number.isFinite(p.grams) ? p.grams : 0} g, ${hoursLabel(partTime(p))}`,
+        (p, i) => `- ${p.name.trim() || `Placa ${i + 1}`}: ${Number.isFinite(p.grams) ? p.grams : 0} g, ${hoursLabel(partTime(p))}`,
       ),
       ...(input.description.trim() ? [input.description.trim()] : []),
       ...(input.modelRef.trim() ? [`Modelo ${input.modelSource === "downloaded" ? "descargado" : "propio"}: ${input.modelRef.trim()}`] : []),
@@ -488,7 +490,14 @@ export function Calculator() {
             />
             <NumberField label="Precio del filamento" value={input.pricePerKg} onChange={set("pricePerKg")} unit={`${sym}/kg`} />
             {input.parts.length ? (
-              <PartsEditor parts={input.parts} onChange={setParts} grams={input.grams} printHours={result.printHours} />
+              <PartsEditor
+                parts={input.parts}
+                onChange={setParts}
+                grams={input.grams}
+                printHours={result.printHours}
+                open={sections.parts}
+                onToggle={toggleSection("parts")}
+              />
             ) : (
               <>
                 <NumberField label="Peso" value={input.grams} onChange={set("grams")} unit="g" />
@@ -501,7 +510,7 @@ export function Calculator() {
                   className="sm:col-span-2 text-left text-sm font-medium text-accent-ink hover:underline"
                   onClick={splitIntoParts}
                 >
-                  + Varias piezas o placas
+                  + Varias placas
                 </button>
               </>
             )}

@@ -61,10 +61,10 @@ export function writeWorkshopId(id: string | null) {
   set(WORKSHOP_KEY, id);
 }
 
-export type SectionId = "printer" | "labor" | "sale" | "ml";
+export type SectionId = "parts" | "printer" | "labor" | "sale" | "ml";
 export type SectionState = Record<SectionId, boolean>;
 
-export const DEFAULT_SECTIONS: SectionState = { printer: false, labor: false, sale: true, ml: false };
+export const DEFAULT_SECTIONS: SectionState = { parts: true, printer: false, labor: false, sale: true, ml: false };
 
 export function readSections(): SectionState {
   const raw = get(SECTIONS_KEY);

@@ -12,6 +12,7 @@ import { migrateQuotes } from "@/lib/migrate";
 import { printerFields, type Printer } from "@/lib/printers";
 import { daysSinceSaved, isStale, withPrinter, type Quote } from "@/lib/quotes";
 import { readActiveId, writeActiveId, writePrinterId, writeState } from "@/lib/storage";
+import { PlatesTip } from "./PlatesTip";
 import { Skeleton } from "./Skeleton";
 
 const when = new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short" });
@@ -351,7 +352,11 @@ export function SavedQuotesPage() {
                   </div>
                 </div>
                 <p className="mt-2 text-sm text-ink-2">
-                  {material}, {q.input.parts?.length ? `${q.input.parts.length} piezas, ` : ""}
+                  {material}, {q.input.parts?.length ? (
+                    <>
+                      <PlatesTip parts={q.input.parts} />,{" "}
+                    </>
+                  ) : null}
                   {q.input.grams} g, {hoursLabel(r.printHours)}
                   {q.input.quantity > 1 ? `, ${q.input.quantity} u.` : ""}
                   {printerName ? `, ${printerName}` : ""}
@@ -402,7 +407,11 @@ export function SavedQuotesPage() {
                       {stale ? staleTag(q) : null}
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap text-ink-2">
-                      {material}, {q.input.parts?.length ? `${q.input.parts.length} piezas, ` : ""}
+                      {material}, {q.input.parts?.length ? (
+                    <>
+                      <PlatesTip parts={q.input.parts} />,{" "}
+                    </>
+                  ) : null}
                   {q.input.grams} g, {hoursLabel(r.printHours)}
                       {q.input.quantity > 1 ? `, ${q.input.quantity} u.` : ""}
                       {printerName ? <span className="block text-xs text-ink-3">{printerName}</span> : null}

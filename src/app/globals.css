@@ -199,6 +199,19 @@ select.field {
   z-index: 1;
 }
 
+/* Popover hint: under its trigger where anchoring works, centered on screen otherwise. */
+.tip {
+  margin: auto;
+}
+@supports (anchor-name: --a) {
+  .tip {
+    inset: auto;
+    margin: 4px 0;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

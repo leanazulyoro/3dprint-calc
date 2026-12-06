@@ -43,7 +43,7 @@ export const CSV_COLUMNS = [
   "material",
   "gramos",
   "horas_impresion",
-  "piezas",
+  "placas",
   "precio_filamento_kg",
   "impresora",
   "consumo_w",
@@ -328,7 +328,10 @@ export function csvToQuotes(text: string, existingPrinters: Printer[] = [], now 
       ...printerFields(printer),
     };
     // Parts win over the total columns, which an edit in Excel may have left out of step.
-    const input = applyParts(plain, partsFromJson(get("piezas") ?? ""));
+    // "piezas" was the column's name on its first day.
+    const legacy = header.indexOf("piezas");
+    const partsText = get("placas") ?? (legacy >= 0 ? cells[legacy] : undefined) ?? "";
+    const input = applyParts(plain, partsFromJson(partsText));
     const currencyRaw = (get("moneda") ?? "ARS").trim().toUpperCase();
     const currency: CurrencyCode = isCurrency(currencyRaw) ? currencyRaw : "ARS";
     if (currency !== "ARS") input.mlEnabled = false;
