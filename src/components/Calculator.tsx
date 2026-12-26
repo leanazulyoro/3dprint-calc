@@ -311,15 +311,6 @@ export function Calculator() {
   const saveQuote = async (asNew: boolean) => {
     if (!dataLoaded || dataError) throw new Error(dataError ?? "Todavía cargando");
     const existing = asNew ? undefined : quotes.find((q) => q.id === activeQuoteId);
-    // Quotes saved before the reference was required can be updated without one.
-    const grandfathered = existing !== undefined && !existing.input.modelRef?.trim();
-    if (!input.modelRef.trim() && !grandfathered) {
-      throw new Error(
-        input.modelSource === "downloaded"
-          ? "Cargá de dónde descargaste el modelo"
-          : "Cargá una referencia del modelo: link del CAD o nombre del archivo",
-      );
-    }
     await flushPrinter();
     let pid = printerId;
     let pname = printer?.name ?? "";
@@ -444,7 +435,7 @@ export function Calculator() {
                 onChange={set("modelRef")}
                 placeholder="https://makerworld.com/es/models/…"
                 maxLength={500}
-                hint="Hace falta para guardar, así después sabés de dónde salió."
+                hint="Opcional: así después sabés de dónde salió."
               />
             ) : (
               <TextField
@@ -453,7 +444,7 @@ export function Calculator() {
                 onChange={set("modelRef")}
                 placeholder="Link de Onshape, o nombre del archivo en Fusion, Blender…"
                 maxLength={500}
-                hint="Hace falta para guardar, así después lo encontrás."
+                hint="Opcional: así después lo encontrás."
               />
             )}
             <Checkbox
